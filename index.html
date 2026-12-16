@@ -965,7 +965,7 @@ window.GTMPAY=(()=>{
     b.innerHTML=!on?'<small>ACCOUNT</small><span>Not set up</span>':!user?'<small>ACCOUNT</small><span>Sign in</span>':'<small>'+(paid?'ALL GAMES':'LOCKED · UNLOCK')+'</small><span></span>';
     if(user&&on)b.querySelector('span').textContent=user.email;b.title=user?'Your account':'Sign in or make an account'}
   async function account(){if(!on){open('off');return}await ready;if(!sb){open('signin','Can’t reach the account server. Check your internet.');return}
-    if(!user){open('signin');return}if(!user.email_confirmed_at){emailMem=user.email;open('code');return}await checkPaid();bar();open('account')}
+    if(!user){open('signin');return}if(!user.email_confirmed_at){emailMem=user.email;open('code');return}await checkPaid();if(!paid){await syncSub();await checkPaid()}bar();open('account')}
   document.addEventListener('DOMContentLoaded',bar);setTimeout(bar,0);
   // ---------- the lock on every game ----------
   async function gate(go){if(!on){go();return}
@@ -973,7 +973,7 @@ window.GTMPAY=(()=>{
     cb=go;if(!sb){open('signin','Can’t reach the account server. Check your internet.');return}
     if(!user){open('signin');return}
     if(!user.email_confirmed_at){emailMem=user.email;open('code');return}
-    await checkPaid();bar();if(paid){cb=null;go();return}
+    await checkPaid();if(!paid){await syncSub();await checkPaid()}bar();if(paid){cb=null;go();return}
     open('buy')}
   return {gate,account,on,acctProfile:()=>user&&user.user_metadata&&user.user_metadata.gtm_profile||null,saveAcctProfile:async p=>{if(!sb||!user)return;try{const r=await sb.auth.updateUser({data:{gtm_profile:p}});if(r.error)throw r.error;if(r.data&&r.data.user)user=r.data.user;plog('profile saved to account')}catch(e){plog('profile save failed',eInfo(e))}},diag:async()=>{await account();if(user&&user.email_confirmed_at){dg.from='account';open('diag');doDiag(false)}},_t:{get user(){return user},get paid(){return paid},get sb(){return sb},open,checkPaid,CFG}};
 })();
