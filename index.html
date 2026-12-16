@@ -678,7 +678,7 @@ window.GTMPAY=(()=>{
     await checkPaid();bar();
     if(pendingScreen){open(pendingScreen,pendingMsg);pendingScreen=null}
     else if(Q0.get('sqpaid')==='1'&&user&&!paid){open('wait');startPoll()}
-    else if(Q0.has('paydiag')||/paydiag/.test(H0)){if(user&&user.email_confirmed_at){dg.from='account';open('diag');doDiag(false)}else open('signin','Sign in first, then open the payment check from your account window.')}
+    else if(false){if(user&&user.email_confirmed_at){dg.from='account';open('diag');doDiag(false)}else open('signin','Sign in first, then open the payment check from your account window.')}
     window.addEventListener('message',e=>{if(e.data&&e.data.gtmSq==='paid'){plog('Square window said: paid');pollNow()}})}
   let pendingScreen=null,pendingMsg='';
   async function checkPaid(){if(!sb||!user){paid=null;return null}
@@ -870,12 +870,12 @@ window.GTMPAY=(()=>{
     if(s==='account')return '<h2 id="pmH">Your account</h2><div class="acid"><canvas id="pmAv" width="96" height="96"></canvas><div><b>'+esc((window.__acctName&&__acctName())||user.email)+'</b><button class="lnk" data-a="editprof">Edit name and picture</button></div></div><p class="sub">'+(paid?'<span class="badge yes">ALL GAMES UNLOCKED</span>':'<span class="badge no">GAMES LOCKED</span>')+'</p>'+
       '<div class="kv"><small>Email</small><code>'+esc(user.email)+'</code></div><div class="kv"><small>Your uid (permanent)</small><code id="pmUid">'+esc(user.id)+'</code></div>'+
       (paid&&!paid.sub?'<div class="kv"><small>Transaction id</small><code>'+esc(paid.transaction_id)+'</code></div>':'')+subInfo()+
-      '<div class="row">'+(paid?'':'<button class="pb pri" data-a="buy">Subscribe</button>')+(paid&&paid.sub&&!(dg.sub&&dg.sub.canceled_date)?'<button class="pb" data-a="cancelsub">'+(cancelArm?'Sure? Press again to cancel':'Cancel subscription')+'</button>':'')+'<button class="pb" data-a="copy">Copy uid</button></div><div class="row"><button class="pb" data-a="signout">Sign out</button><button class="pb" data-a="close">Close</button></div><div class="links"><button class="lnk" data-a="diag">Paid but still locked? Payment check</button></div><p class="msg" role="alert"></p>';
+      '<div class="row">'+(paid?'':'<button class="pb pri" data-a="buy">Subscribe</button>')+(paid&&paid.sub&&!(dg.sub&&dg.sub.canceled_date)?'<button class="pb" data-a="cancelsub">'+(cancelArm?'Sure? Press again to cancel':'Cancel subscription')+'</button>':'')+'<button class="pb" data-a="copy">Copy uid</button></div><div class="row"><button class="pb" data-a="signout">Sign out</button><button class="pb" data-a="close">Close</button></div><p class="msg" role="alert"></p>';
     if(s==='buy')return '<h2 id="pmH">Subscribe</h2><p class="sub">A monthly subscription unlocks every game in the shop, on any device you sign in on. It renews each month and you can cancel any time from your account. If a payment fails, the games lock again.</p>'+
       '<div class="sq"><div class="sqt">Gaming to the Max · all games</div>'+(CFG.priceLabel?'<div class="sqp">'+esc(CFG.priceLabel)+'</div>':'')+'<div class="sqb"><button type="button" data-a="pay">Subscribe</button></div></div>'+
-      '<p class="msg" role="alert"></p><div class="links"><button class="lnk" data-a="diag">Payment check</button></div><div class="row"><button class="pb" data-a="close">Not now</button></div>';
+      '<p class="msg" role="alert"></p><div class="row"><button class="pb" data-a="close">Not now</button></div>';
     if(s==='wait')return '<h2 id="pmH">Finish paying</h2><p class="sub">Pay in the Square window. This box checks with Square and unlocks the games as soon as the payment goes through.</p><div class="spin" aria-hidden="true"></div>'+
-      '<p class="msg ok" role="status">Waiting for Square…</p><div class="links"><button class="lnk" data-a="reopen">Open the Square page again</button><button class="lnk" data-a="check">I’ve paid: check now</button><button class="lnk" data-a="diag">Payment check</button></div><div class="row"><button class="pb" data-a="cancel">Cancel</button></div>';
+      '<p class="msg ok" role="status">Waiting for Square…</p><div class="links"><button class="lnk" data-a="reopen">Open the Square page again</button><button class="lnk" data-a="check">I’ve paid: check now</button></div><div class="row"><button class="pb" data-a="cancel">Cancel</button></div>';
     if(s==='done')return '<div class="tick"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#8ff0b0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></div><h2 id="pmH" style="text-align:center">Payment confirmed</h2><p class="sub" style="text-align:center">Every game is unlocked.</p>'+
       '<div class="kv"><small>Transaction id</small><code>'+esc(paid&&paid.transaction_id)+'</code></div><div class="kv"><small>Paired with uid</small><code>'+esc(user&&user.id)+'</code></div>'+
       '<div class="row"><button class="pb pri" data-a="go">'+(cb?'Play now':'Done')+'</button></div>';
@@ -1098,7 +1098,7 @@ addEventListener('resize',function(){W=0});requestAnimationFrame(frame)})();</sc
       <div class="cf-l"><div hidden><button id="cfSel" type="button"><span id="icSel"></span></button><button id="cfBack" type="button"><span id="icBack"></span></button><button id="cfOpt" type="button"></button><button id="heroOff" type="button"></button></div><button class="cf-b" id="heroHost" type="button"><span class="ic">👥</span>HOST GROUP</button><button class="cf-b" id="cfJoin" type="button"><span class="ic">🔑</span>JOIN GROUP</button><button class="cf-b" id="cfRw" type="button"><span class="ic">🏆</span>REWARDS</button><span class="cf-sep" aria-hidden="true"></span><button class="cf-b" id="cfLib" type="button"><span class="ic">▤</span>LIBRARY</button><button class="cf-b" id="cfCm" type="button"><span class="ic">📖</span>COMIC</button></div>
       
     </div>
-    <div class="cf-meta"><span>VERSION 2612.07</span><span>STAY CONNECTED&nbsp; •&nbsp; PLAY TOGETHER</span></div>
+    <div class="cf-meta"><span>VERSION 2612.08</span><span>STAY CONNECTED&nbsp; •&nbsp; PLAY TOGETHER</span></div>
   </footer>
   <div class="pages" id="pages" hidden data-gtm-modal role="dialog" aria-modal="true" aria-label="Console page">
    <div class="pg-card"><div class="pg-top"><button class="btn small" id="pgBack" type="button">← Back</button><span id="pgTitle"></span></div><div class="pg-body" id="pgBody">
