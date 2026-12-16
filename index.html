@@ -649,12 +649,12 @@ window.GTMAch=window.GTMAch||(()=>{
 </script>
 <script>
 // ================= ACCOUNTS + SQUARE PAYMENT =================
-// One payment unlocks every game in the shop. Players make an account (email + password), confirm the email with a
+// A monthly subscription unlocks every game in the shop. Players make an account (email + password), confirm the email with a
 // 6-digit code the first time, and get a permanent uid. "Buy now" opens Square in a popup; the shop watches for Square's
 // confirmation and shows the transaction id paired with that uid. Accounts, emails and payment checks run on Supabase.
 window.GTMPAY=(()=>{
   // ---- fill these two in from Supabase: Project Settings > API ----
-  const CFG=/*PAYCFG*/{url:'https://lwrytibcvfbcndmwuxbr.supabase.co',anon:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx3cnl0aWJjdmZiY25kbXd1eGJyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ3MjEyOTYsImV4cCI6MjExMDI5NzI5Nn0.Lwi5Xu6Td-xFX-KWhvBVC7aSypBkemfjlNWJXZjMckU',priceLabel:''}/*END*/;
+  const CFG=/*PAYCFG*/{url:'https://lwrytibcvfbcndmwuxbr.supabase.co',anon:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx3cnl0aWJjdmZiY25kbXd1eGJyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ3MjEyOTYsImV4cCI6MjExMDI5NzI5Nn0.Lwi5Xu6Td-xFX-KWhvBVC7aSypBkemfjlNWJXZjMckU',priceLabel:'$1 / month'}/*END*/;
   const on=!!(CFG.url&&CFG.anon);
   const H0=location.hash,Q0=new URLSearchParams(location.search);
   const SITE=location.origin+location.pathname;
@@ -685,7 +685,10 @@ window.GTMPAY=(()=>{
     try{const {data,error}=await sb.from('purchases').select('*').eq('user_id',user.id).limit(50);
       if(error)throw error;const rows=data||[];dg.rows=rows;dg.err=null;
       const ok=rows.filter(r=>String(r.status==null?'':r.status).trim().toUpperCase()==='COMPLETED').sort((a,b)=>String(a.paid_at).localeCompare(String(b.paid_at)));
-      paid=ok[0]||null;if(paid&&!paid.transaction_id)paid=Object.assign({},paid,{transaction_id:paid.payment_id||paid.order_id||paid.id||'(none)'});
+      paid=ok[0]||null;
+      let sub=null;try{const sr=await sb.from('subscriptions').select('*').eq('user_id',user.id).maybeSingle();if(sr.error)plog('subscriptions read failed',eInfo(sr.error));else sub=sr.data}catch(e){}
+      dg.sub=sub;if(!paid&&sub&&sub.paid_until&&Date.parse(sub.paid_until+'T23:59:59Z')+2*864e5>=Date.now())paid={transaction_id:sub.subscription_id||'subscription',sub:sub};
+      if(paid&&!paid.transaction_id)paid=Object.assign({},paid,{transaction_id:paid.payment_id||paid.order_id||paid.id||'(none)'});
       if(!checkPaid.last||checkPaid.last!==rows.length+'|'+(paid?1:0)){checkPaid.last=rows.length+'|'+(paid?1:0);plog('checkPaid',{rows:rows.length,statuses:rows.map(r=>r.status),unlocked:!!paid})}
       cache.set(paid?{uid:user.id,tx:paid.transaction_id}:null)}
     catch(e){dg.err=e;plog('checkPaid FAILED',eInfo(e));const c=cache.get();paid=c&&c.uid===user.id?{transaction_id:c.tx}:null;if(paid)plog('used the saved unlock from this device')}   // offline: trust the last check on this device
@@ -741,6 +744,9 @@ window.GTMPAY=(()=>{
     try{const r=await sb.from('purchases').select('user_id').neq('user_id',u.id).limit(3);
       if(!r.error&&r.data&&r.data.length)A('warn','You can see OTHER players’ purchase rows. Row-level security should hide them (privacy).');
       else if(!r.error)A('ok','Other players’ purchases are hidden from you (good)')}catch(e){}
+    try{const sr=await sb.from('subscriptions').select('*').eq('user_id',u.id).maybeSingle();
+      if(sr.error)A('warn','subscriptions table: '+(sr.error.message||sr.error.code)+'  (run setup.sql in Supabase if you have not yet)');
+      else A('i','Subscription row: '+(sr.data?JSON.stringify({status:sr.data.status,paid_until:sr.data.paid_until,canceled_date:sr.data.canceled_date,has_customer:!!sr.data.customer_id}):'none yet'))}catch(e){}
     await checkPaid();A(paid?'ok':'bad','The shop’s lock check says: '+(paid?'UNLOCKED':'LOCKED'));
     const c=cache.get();A('i','Saved unlock on this device: '+(c?(c.uid===u.id?'yes, for this account':'for a different account'):'none'));
     bar();
@@ -778,7 +784,20 @@ window.GTMPAY=(()=>{
     V=M&&M.querySelector('#dgV');R=M&&M.querySelector('#dgR');if(V){V.textContent=r.verdict;V.style.color=r.good?'#8ff0b0':'#ffb3a8'}if(R)R.textContent=r.report}
   function diagHtml(){return '<h2 id="pmH">Payment check</h2><p class="sub" id="dgV">Checking…</p><pre class="dg" id="dgR" tabindex="0">Running tests…</pre>'+
     '<div class="row"><button class="pb pri" data-a="dgcopy">Copy report</button><button class="pb" data-a="dgrun">Run again</button></div>'+
-    '<div class="row"><button class="pb" data-a="dgco">Test the Square link</button><button class="pb" data-a="dgback">Back</button></div><p class="msg" role="alert"></p>'}
+    '<div class="row"><button class="pb" data-a="dgco">Test the Square link</button><button class="pb" data-a="dgback">Back</button></div><div class="links"><button class="lnk" data-a="dgplan">Owner: set up the monthly plan in Square</button></div><p class="msg" role="alert"></p>'}
+
+
+  // ---------- monthly subscription helpers ----------
+  const fmtD=s=>{try{return new Date(s+'T12:00:00').toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})}catch(e){return s}};
+  function subInfo(){const s=dg.sub;
+    if(!s||!s.paid_until)return paid&&!paid.sub?'<div class="kv"><small>Plan</small><code>One-time payment: unlocked for good</code></div>':'';
+    const live=!!(paid&&paid.sub),canc=!!s.canceled_date;
+    return '<div class="kv"><small>Monthly subscription</small><code>'+(live?(canc?'Cancelled. Your games stay unlocked until '+fmtD(s.paid_until):'Active. Next payment around '+fmtD(s.paid_until)):'Ended. It was paid up to '+fmtD(s.paid_until))+'</code></div>'}
+  async function subCall(action){const {data:{session}}=await sb.auth.getSession();
+    const r=await fetch(CFG.url+'/functions/v1/manage-subscription',{method:'POST',headers:{'Authorization':'Bearer '+session.access_token,'apikey':CFG.anon,'Content-Type':'application/json'},body:JSON.stringify({action})});
+    const j=await r.json().catch(()=>({}));plog('manage-subscription '+action,{status:r.status,error:j.error,keys:Object.keys(j)});return {r,j}}
+  async function syncSub(){try{if(sb&&user)await subCall('sync')}catch(e){plog('sync failed',eInfo(e))}}
+  let cancelArm=false;
 
   // ---------- the popup ----------
   const css=`#payModal{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;padding:16px;background:rgba(6,4,14,.8);backdrop-filter:blur(4px);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -832,7 +851,7 @@ window.GTMPAY=(()=>{
   function close(){if(!M)return;M.hidden=true;screen='';if(!pollT)cb=null}
   function say(t,ok){const m=M&&M.querySelector('.msg');if(m){m.textContent=t||'';m.classList.toggle('ok',!!ok)}}
   const field=(id,lab,type,extra)=>'<label for="'+id+'">'+lab+'</label><input id="'+id+'" type="'+type+'" '+(extra||'')+'>';
-  const note=()=>cb?'<p class="sub">One payment unlocks every game in the shop.</p>':'';
+  const note=()=>cb?'<p class="sub">A monthly subscription unlocks every game in the shop.</p>':'';
   function html(s){
     if(s==='diag')return diagHtml();
     if(s==='off')return '<h2 id="pmH">Accounts</h2><p class="sub">Accounts and payments aren’t switched on for this copy of the shop yet.</p><div class="row"><button class="pb" data-a="close">Close</button></div>';
@@ -850,10 +869,10 @@ window.GTMPAY=(()=>{
       field('pmP2','Type it again','password','autocomplete="new-password" minlength="8" required')+'<div class="row"><button class="pb pri" type="submit">Save password</button></div></form><p class="msg" role="alert"></p>';
     if(s==='account')return '<h2 id="pmH">Your account</h2><p class="sub">'+(paid?'<span class="badge yes">ALL GAMES UNLOCKED</span>':'<span class="badge no">GAMES LOCKED</span>')+'</p>'+
       '<div class="kv"><small>Email</small><code>'+esc(user.email)+'</code></div><div class="kv"><small>Your uid (permanent)</small><code id="pmUid">'+esc(user.id)+'</code></div>'+
-      (paid?'<div class="kv"><small>Transaction id</small><code>'+esc(paid.transaction_id)+'</code></div>':'')+
-      '<div class="row">'+(paid?'':'<button class="pb pri" data-a="buy">Unlock every game</button>')+'<button class="pb" data-a="copy">Copy uid</button></div><div class="row"><button class="pb" data-a="signout">Sign out</button><button class="pb" data-a="close">Close</button></div><div class="links"><button class="lnk" data-a="diag">Paid but still locked? Payment check</button></div><p class="msg" role="alert"></p>';
-    if(s==='buy')return '<h2 id="pmH">Unlock every game</h2><p class="sub">Pay once with Square and every game in the shop is yours, on any device you sign in on.</p>'+
-      '<div class="sq"><div class="sqt">Gaming to the Max · all games</div>'+(CFG.priceLabel?'<div class="sqp">'+esc(CFG.priceLabel)+'</div>':'')+'<div class="sqb"><button type="button" data-a="pay">Buy now</button></div></div>'+
+      (paid&&!paid.sub?'<div class="kv"><small>Transaction id</small><code>'+esc(paid.transaction_id)+'</code></div>':'')+subInfo()+
+      '<div class="row">'+(paid?'':'<button class="pb pri" data-a="buy">Subscribe</button>')+(paid&&paid.sub&&!(dg.sub&&dg.sub.canceled_date)?'<button class="pb" data-a="cancelsub">'+(cancelArm?'Sure? Press again to cancel':'Cancel subscription')+'</button>':'')+'<button class="pb" data-a="copy">Copy uid</button></div><div class="row"><button class="pb" data-a="signout">Sign out</button><button class="pb" data-a="close">Close</button></div><div class="links"><button class="lnk" data-a="diag">Paid but still locked? Payment check</button></div><p class="msg" role="alert"></p>';
+    if(s==='buy')return '<h2 id="pmH">Subscribe</h2><p class="sub">A monthly subscription unlocks every game in the shop, on any device you sign in on. It renews each month and you can cancel any time from your account. If a payment fails, the games lock again.</p>'+
+      '<div class="sq"><div class="sqt">Gaming to the Max · all games</div>'+(CFG.priceLabel?'<div class="sqp">'+esc(CFG.priceLabel)+'</div>':'')+'<div class="sqb"><button type="button" data-a="pay">Subscribe</button></div></div>'+
       '<p class="msg" role="alert"></p><div class="links"><button class="lnk" data-a="diag">Payment check</button></div><div class="row"><button class="pb" data-a="close">Not now</button></div>';
     if(s==='wait')return '<h2 id="pmH">Finish paying</h2><p class="sub">Pay in the Square window. This box checks with Square and unlocks the games as soon as the payment goes through.</p><div class="spin" aria-hidden="true"></div>'+
       '<p class="msg ok" role="status">Waiting for Square…</p><div class="links"><button class="lnk" data-a="reopen">Open the Square page again</button><button class="lnk" data-a="check">I’ve paid: check now</button><button class="lnk" data-a="diag">Payment check</button></div><div class="row"><button class="pb" data-a="cancel">Cancel</button></div>';
@@ -894,6 +913,13 @@ window.GTMPAY=(()=>{
   async function afterSignIn(){bar();if(!user.email_confirmed_at){open('code');return}await checkPaid();bar();
     if(paid){if(cb){const f=cb;cb=null;close();f()}else open('account')}else open(cb?'buy':'account')}
   async function act(a){
+    if(a==='cancelsub'){if(!cancelArm){cancelArm=true;open('account','Press the button again to cancel. Your games stay unlocked until the end of the month you have paid for.');setTimeout(()=>{if(cancelArm){cancelArm=false;if(screen==='account')open('account')}},8000);return}
+      cancelArm=false;say('Cancelling\u2026',true);
+      try{const {r,j}=await subCall('cancel');if(!r.ok)throw new Error(j.error||'Could not cancel. Try again.');await checkPaid();bar();open('account','Cancelled. Your games stay unlocked until the end of the month you have paid for.');M.querySelector('.msg').classList.add('ok')}
+      catch(e){open('account',nice(e))}return}
+    if(a==='dgplan'){say('Asking Square\u2026',true);try{const {r,j}=await subCall('setup-plan');
+        const t=r.ok?('Plan id: '+j.plan_variation_id+(j.price?'  ('+j.price+')':'')+'  '+(j.note||'')):('Failed: '+(j.error||r.status));
+        say(t,r.ok);dg.rep=(dg.rep||'')+'\n\nSETUP-PLAN\n'+t;const R=M.querySelector('#dgR');if(R)R.textContent=dg.rep}catch(e){say(nice(e))}return}
     if(a==='diag'){dg.from=screen;open('diag');doDiag(false);return}
     if(a==='dgrun'){doDiag(false);return}
     if(a==='dgco'){doDiag(true);return}
@@ -921,14 +947,14 @@ window.GTMPAY=(()=>{
       if(!r.ok||!j.url)throw new Error(j.error||'Square didn’t answer. Try again.');
       lastUrl=j.url;if(sqWin&&!sqWin.closed){try{sqWin.location.href=j.url}catch(e){sqWin=popup(j.url)}}else sqWin=popup(j.url);
       open('wait');if(!sqWin){say('Your browser blocked the Square window. Press “Open the Square page again”.')}startPoll()}
-    catch(e){plog('Buy now failed',eInfo(e));if(sqWin)try{sqWin.close()}catch(x){}say(nice(e));if(b){b.disabled=false;b.textContent='Buy now'}}}
+    catch(e){plog('Buy now failed',eInfo(e));if(sqWin)try{sqWin.close()}catch(x){}say(nice(e));if(b){b.disabled=false;b.textContent='Subscribe'}}}
   // ---------- watching for Square's confirmation ----------
   function startPoll(){stopPoll();dg.t0=Date.now();dg.n=0;pollUntil=Date.now()+30*60*1000;pollT=setInterval(tick,3000);tick()}
   function stopPoll(){if(pollT)clearInterval(pollT);pollT=0}
   function stopPollIfLeft(s){if(s!=='wait'&&s!=='done'&&s!=='diag')stopPoll()}
   let closedAt=0;
   async function tick(){if(Date.now()>pollUntil){stopPoll();if(screen==='wait')say('Still no payment from Square. If you paid, press “I’ve paid: check now”.');return}
-    await checkPaid();dg.n++;if(dg.n%10===1)plog('waiting for payment',{poll:dg.n,popupClosed:!!(sqWin&&sqWin.closed)});
+    if(dg.n%5===2)await syncSub();await checkPaid();dg.n++;if(dg.n%10===1)plog('waiting for payment',{poll:dg.n,popupClosed:!!(sqWin&&sqWin.closed)});
     if(paid){plog('payment found: unlocking');stopPoll();if(sqWin&&!sqWin.closed)try{sqWin.close()}catch(e){}bar();open('done');return}
     if(!dg.auto&&Date.now()-dg.t0>45000){dg.auto=true;runDiag(false).then(r=>plog('automatic payment check',{verdict:r.verdict,good:r.good})).catch(()=>{})}
     if(sqWin&&sqWin.closed){if(!closedAt)closedAt=Date.now();if(screen==='wait'&&Date.now()-closedAt>6000)say('The Square window closed. If you finished paying it can take a few seconds to arrive.')}else closedAt=0}
@@ -949,7 +975,7 @@ window.GTMPAY=(()=>{
     if(!user.email_confirmed_at){emailMem=user.email;open('code');return}
     await checkPaid();bar();if(paid){cb=null;go();return}
     open('buy')}
-  return {gate,account,on,diag:async()=>{await account();if(user&&user.email_confirmed_at){dg.from='account';open('diag');doDiag(false)}},_t:{get user(){return user},get paid(){return paid},get sb(){return sb},open,checkPaid,CFG}};
+  return {gate,account,on,acctProfile:()=>user&&user.user_metadata&&user.user_metadata.gtm_profile||null,saveAcctProfile:async p=>{if(!sb||!user)return;try{const r=await sb.auth.updateUser({data:{gtm_profile:p}});if(r.error)throw r.error;if(r.data&&r.data.user)user=r.data.user;plog('profile saved to account')}catch(e){plog('profile save failed',eInfo(e))}},diag:async()=>{await account();if(user&&user.email_confirmed_at){dg.from='account';open('diag');doDiag(false)}},_t:{get user(){return user},get paid(){return paid},get sb(){return sb},open,checkPaid,CFG}};
 })();
 
 </script>
@@ -1687,7 +1713,12 @@ for(const g of GAMES){const d=document.createElement('article');d.className='g';
 // ---------- profiles (shared with Parkour to the Max: same list, same storage) ----------
 let PROFILES=(()=>{try{const l=JSON.parse(load('pk-profiles')||'[]');return Array.isArray(l)?l.filter(p=>p&&typeof p.n==='string').slice(0,6).map(p=>({n:safeName(p.n),c:safeColor(p.c),gt:Array.isArray(p.gt)?[clamp(p.gt[0]|0,0,GT_ICONS.length-1),clamp(p.gt[1]|0,0,GT_PLATES.length-1)]:[0,0]})):[]}catch(e){return []}})();
 let profIdx=(()=>{const v=parseInt(load('pk-prof'),10);return v>=0&&v<PROFILES.length?v:-1})();
-const saveProfiles=()=>store('pk-profiles',JSON.stringify(PROFILES));
+const saveProfiles=()=>{store('pk-profiles',JSON.stringify(PROFILES));try{if(window.GTMPAY&&GTMPAY.on&&GTMPAY._t.user&&PROFILES[0])GTMPAY.saveAcctProfile(PROFILES[0])}catch(e){}};
+window.__profSync=function(){const P=window.GTMPAY;if(!P||!P.on||!P._t.user)return;const a=P.acctProfile();
+  if(a&&typeof a.n==='string'){const p={n:safeName(a.n),c:safeColor(a.c),gt:Array.isArray(a.gt)?[clamp(a.gt[0]|0,0,GT_ICONS.length-1),clamp(a.gt[1]|0,0,GT_PLATES.length-1)]:[0,0]};
+    if(PROFILES.length===1&&profIdx===0&&JSON.stringify(PROFILES[0])===JSON.stringify(p))return;
+    PROFILES.length=0;PROFILES.push(p);store('pk-profiles',JSON.stringify(PROFILES));useProfile(0)}
+  else if(PROFILES.length){const keep=PROFILES[profIdx>=0?profIdx:0];PROFILES.length=0;PROFILES.push(keep);store('pk-profiles',JSON.stringify(PROFILES));useProfile(0);P.saveAcctProfile(keep)}};
 const me=()=>PROFILES[profIdx]||{n:'Player',c:'#cccccc',gt:[0,0]};
 function drawMine(){const p=me(),c=$('myTag');gtDraw(c.getContext('2d'),c.width,c.height,profIdx<0?'Pick a profile':p.n,p.c,{i:p.gt[0],p:p.gt[1]})}
 function useProfile(i){profIdx=i;store('pk-prof',String(i));const p=PROFILES[i];store('pk_name',p.n);store('pk_color',p.c);store('pk-gt',p.gt[0]+'.'+p.gt[1]);$('profModal').hidden=true;drawMine();sendPres()}
@@ -1698,7 +1729,7 @@ function openProfiles(msg){if(window.__idGuard&&window.__idGuard(msg))return;if(
     const e=document.createElement('button');e.type='button';e.className='btn small';e.textContent='Edit';e.onclick=()=>newForm(i);row.appendChild(e);
     const d=document.createElement('button');d.type='button';d.className='btn small';d.textContent=delArm===i?'Sure?':'Delete';
     d.onclick=()=>{if(delArm!==i){delArm=i;openProfiles('Press Sure? to delete '+p.n);return}delArm=-1;PROFILES.splice(i,1);if(profIdx===i)profIdx=-1;else if(profIdx>i)profIdx--;store('pk-prof',String(profIdx));saveProfiles();drawMine();openProfiles()};
-    row.appendChild(d);box.appendChild(row)});
+    if(!(window.GTMPAY&&GTMPAY.on))row.appendChild(d);box.appendChild(row)});
   const add=document.createElement('button');add.type='button';add.className='btn primary';add.textContent=PROFILES.length?'New profile':'Make your profile';add.disabled=PROFILES.length>=6;add.onclick=()=>newForm(-1);if(!(PROFILES.length&&window.GTMPAY&&GTMPAY.on))box.appendChild(add);
   $('profX').hidden=profIdx<0;$('profX').onclick=()=>{$('profModal').hidden=true};$('profModal').hidden=false;if(!PROFILES.length)newForm(-1);else setTimeout(()=>{try{box.querySelector('.pick').focus()}catch(e){}},30)}
 function newForm(edit){const p=PROFILES[edit];form=p?{n:p.n,c:p.c,i:p.gt[0],p:p.gt[1],edit}:{n:'',c:COLORS[Math.floor(Math.random()*COLORS.length)],i:Math.floor(Math.random()*GT_ICONS.length),p:Math.floor(Math.random()*GT_PLATES.length),edit:-1};
@@ -2066,7 +2097,7 @@ body.id-in .cb-lock,body.id-in .cb-me{display:inline-flex}
 #payModal .pm{position:relative}#payModal h2{padding-right:44px}
 #verTag{position:fixed;left:10px;bottom:8px;z-index:30;font:800 11px system-ui,sans-serif;letter-spacing:.14em;color:rgba(255,255,255,.55);background:rgba(0,0,0,.35);padding:3px 8px;border-radius:6px;pointer-events:none}
 </style>
-<div id="verTag">UPDATE 2 · PAY CHECK 2</div>
+<div id="verTag">UPDATE 2 · MONTHLY</div>
 <script id="idJs">
 (()=>{const P=window.GTMPAY;if(!P||!P.on)return;
  const r=document.querySelector('#cbar .cb-r'),prof=document.getElementById('cbProf');if(!r||!prof)return;document.body.classList.add('id-on');
@@ -2077,7 +2108,8 @@ body.id-in .cb-lock,body.id-in .cb-me{display:inline-flex}
  r.insertBefore(login,prof);prof.after(lock);lock.after(me);
  const U=()=>window.__gtmU!==undefined?window.__gtmU:P._t.user,K=()=>window.__gtmP!==undefined?window.__gtmP:P._t.paid;
  let was=null;
- const upd=()=>{const u=U(),p=!!K();document.body.classList.toggle('id-in',!!u);document.body.classList.toggle('id-out',!u);
+ let lastUid=null;
+ const upd=()=>{const u=U(),p=!!K();if(u&&u.id!==lastUid){lastUid=u.id;try{window.__profSync&&window.__profSync()}catch(e){}}if(!u)lastUid=null;document.body.classList.toggle('id-in',!!u);document.body.classList.toggle('id-out',!u);
   lock.className='cb-lock '+(p?'open':'locked');lock.textContent=p?'🔓 UNLOCKED':'🔒 LOCKED';lock.title=p?'Every game is unlocked':'Locked. Press to unlock every game';
   if(was===false&&u){let n=0;try{n=JSON.parse(localStorage.getItem('pk-profiles')||'[]').length}catch(e){}if(!n){window.__idMsg='You’re logged in. Now set your profile name and picture.';prof.click()}}was=!!u};
  window.__idGuard=function(){if(U())return false;P._t.open('signin','Log in first. Your profile name and picture belong to your account.');return true};
