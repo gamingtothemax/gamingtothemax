@@ -981,10 +981,55 @@ window.GTMPAY=(()=>{
 })();
 
 </script>
+<style id="menuCss">
+#cbar .cb-l{flex-wrap:wrap;gap:10px 18px}
+.cb-acts{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cb-acts .btn,.cb-acts .cf-b{font:700 12px/1 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(220,235,255,.45);border-radius:8px;padding:9px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.cb-acts .btn:hover,.cb-acts .cf-b:hover,.cb-acts .btn:focus-visible,.cb-acts .cf-b:focus-visible{background:rgba(255,255,255,.22);outline:none}
+.cb-acts .btn:disabled{opacity:.45;cursor:not-allowed}
+.cb-acts .globe{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6}
+.hero-acts{display:none}
+#hero{display:none!important}
+.cfoot{padding-top:clamp(14px,2.5vh,28px)}
+.cfoot .cf-row{justify-content:flex-start;border-top:0;padding:0;gap:6px;margin-left:clamp(0px,1vw,12px)}
+.cfoot .cf-l{display:flex;gap:6px;align-items:flex-end}
+.cfoot .cf-l .cf-b{background:rgba(8,20,60,.96);border:1px solid rgba(210,230,255,.4);border-bottom:0;border-radius:12px 12px 0 0;padding:11px 20px 10px;font-weight:700}
+.cfoot .cf-l .cf-b:hover,.cfoot .cf-l .cf-b:focus-visible{background:rgba(40,80,170,.7)}
+.cfoot .cf-meta{margin-top:0;padding:12px 16px;background:rgba(8,20,60,.96);border:1px solid rgba(210,230,255,.4);border-radius:0 12px 12px 12px;justify-content:space-between}
+.cfoot .cf-meta span:nth-child(2){display:inline}
+.cfoot{position:fixed;left:0;right:0;bottom:0;z-index:30;margin:0 auto;width:min(1180px,calc(100% - 24px));padding:0 0 8px}
+#home{padding-bottom:200px!important}
+#cfLib,#cfCm{display:none!important}
+.pages,.modal,#chooser,#pages{z-index:5000!important}
+#profModal{z-index:5001!important}
+.toast{z-index:5002!important}
+#payModal{z-index:6000!important}
+#cbar{z-index:40}.cfoot{z-index:30}
+#cfNet{display:none!important}
+.xall{position:absolute;top:10px;right:10px;z-index:5;width:36px;height:36px;border-radius:50%;border:2px solid rgba(255,255,255,.45);background:rgba(10,14,40,.85);color:#fff;font:700 16px/1 system-ui,sans-serif;cursor:pointer;display:grid;place-items:center;padding:0}
+.xall:hover,.xall:focus-visible{background:#c8243f;border-color:#fff;outline:none}
+.xall.xfix{position:fixed;top:14px;right:14px;z-index:2147483200}
+.pg-card,#lsCode .c{position:relative}
+.pg-top{padding-right:48px}
+
+</style>
+<script>(function(){try{history.scrollRestoration='manual'}catch(e){}
+var top=function(){try{window.scrollTo(0,0);document.documentElement.scrollTop=0;if(document.body)document.body.scrollTop=0}catch(e){}};
+top();addEventListener('load',function(){top();setTimeout(top,400);setTimeout(top,1500)});addEventListener('pageshow',top);
+document.addEventListener('DOMContentLoaded',function(){top();new MutationObserver(function(){if(document.body.classList.contains('booted')||!document.body.classList.contains('booting'))top()}).observe(document.body,{attributes:true,attributeFilter:['class']});
+var f=0;var t=setInterval(function(){top();if(++f>12)clearInterval(t)},500)});})();</script>
+<script>document.addEventListener('DOMContentLoaded',function(){
+var MAP=[['#pages','.pg-card','#pgBack'],['#chooser','.pg-card','.ch-back'],['#lsCode','.c','.n'],['#cmRead',null,'#cmX']];
+function add(){MAP.forEach(function(m){var root=document.querySelector(m[0]);if(!root||root.querySelector(':scope > .xall,.xall'))return;
+ var host=m[1]?root.querySelector(m[1]):root;if(!host)return;
+ var b=document.createElement('button');b.type='button';b.className='xall'+(m[1]?'':' xfix');b.setAttribute('aria-label','Close');b.title='Close';b.textContent='\u2715';
+ b.addEventListener('click',function(e){e.stopPropagation();var t=root.querySelector(m[2]);if(t)t.click();else root.hidden=true});host.appendChild(b)})}
+add();new MutationObserver(add).observe(document.body,{childList:true,subtree:true})});</script>
 </head><body>
 
 <header id="cbar" aria-label="Console bar">
-  <div class="cb-l"><span class="cb-st"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 7h14M5 17h14"/></svg><span id="cbNetT">ONLINE</span><i aria-hidden="true">•</i><span>SYSTEM</span><span id="cbSys">READY</span></span></div>
+  <div class="cb-l"><span class="cb-st"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 7h14M5 17h14"/></svg><span id="cbNetT">ONLINE</span><i aria-hidden="true">•</i><span>SYSTEM</span><span id="cbSys">READY</span></span>
+    <div class="cb-acts"><button class="cf-b" id="cfNet" type="button"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 7h14M5 17h14"/></svg>Online services</button></div></div>
   <div class="cb-r">
     <span class="cb-time" id="cbTime" aria-live="off"></span>
     <button class="cb-set" id="cbSet" type="button" title="Settings" aria-label="Settings">⚙️</button>
@@ -1046,19 +1091,19 @@ addEventListener('resize',function(){W=0});requestAnimationFrame(frame)})();</sc
   <div class="games-strip" id="strip" aria-hidden="true" hidden></div>
   <section class="hero" id="hero" aria-live="polite">
     <div class="hero-txt"><div class="hero-k" hidden><span id="heroK"></span></div><h1 id="heroName"></h1><p id="heroDs"></p><div class="hero-meta" id="heroMeta"></div></div>
-    <div class="hero-acts"><button class="btn primary big" id="heroPlay" type="button">▶ Play</button><button class="btn" id="heroHost" type="button">Host a group</button><button class="btn" id="heroOff" type="button">Play on my own</button></div>
+    <div class="hero-acts"><button class="btn primary big" id="heroPlay" type="button" hidden>▶ Play</button></div>
   </section>
   <footer class="cfoot">
     <div class="cf-row">
-      <div class="cf-l"><button class="cf-b" id="cfSel" type="button"><span class="ic" id="icSel">⏎</span>SELECT</button><span class="cf-sep" aria-hidden="true"></span><button class="cf-b" id="cfBack" type="button"><span class="ic" id="icBack">Esc</span>BACK</button><span class="cf-sep" aria-hidden="true"></span><button class="cf-b" id="cfOpt" type="button"><span class="ic">≡</span>OPTIONS</button><span class="cf-sep" aria-hidden="true"></span><button class="cf-b" id="cfRw" type="button"><span class="ic">🏆</span>REWARDS</button><span class="cf-sep" aria-hidden="true"></span><button class="cf-b" id="cfLib" type="button"><span class="ic">▤</span>LIBRARY</button><span class="cf-sep" aria-hidden="true"></span><button class="cf-b" id="cfCm" type="button"><span class="ic">📖</span>COMIC</button></div>
-      <button class="cf-b" id="cfNet" type="button"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 7h14M5 17h14"/></svg>ONLINE SERVICES</button>
+      <div class="cf-l"><div hidden><button id="cfSel" type="button"><span id="icSel"></span></button><button id="cfBack" type="button"><span id="icBack"></span></button><button id="cfOpt" type="button"></button><button id="heroOff" type="button"></button></div><button class="cf-b" id="heroHost" type="button"><span class="ic">👥</span>HOST GROUP</button><button class="cf-b" id="cfJoin" type="button"><span class="ic">🔑</span>JOIN GROUP</button><button class="cf-b" id="cfRw" type="button"><span class="ic">🏆</span>REWARDS</button><span class="cf-sep" aria-hidden="true"></span><button class="cf-b" id="cfLib" type="button"><span class="ic">▤</span>LIBRARY</button><button class="cf-b" id="cfCm" type="button"><span class="ic">📖</span>COMIC</button></div>
+      
     </div>
-    <div class="cf-meta"><span>VERSION 1.0.0</span><span>STAY CONNECTED&nbsp; •&nbsp; PLAY TOGETHER</span><span>BUILD 1000</span></div>
+    <div class="cf-meta"><span>VERSION 2612.07</span><span>STAY CONNECTED&nbsp; •&nbsp; PLAY TOGETHER</span></div>
   </footer>
   <div class="pages" id="pages" hidden data-gtm-modal role="dialog" aria-modal="true" aria-label="Console page">
    <div class="pg-card"><div class="pg-top"><button class="btn small" id="pgBack" type="button">← Back</button><span id="pgTitle"></span></div><div class="pg-body" id="pgBody">
-    <section class="panel cp" id="pnlPlay" aria-label="Your profile and playing with friends">
-      <div class="cp-h"><span>👥</span><h2>Friends &amp; profile</h2></div>
+    <section class="panel cp" id="pnlPlay" aria-label="Playing with friends">
+      <div class="cp-h"><span>👥</span><h2>Friends</h2></div>
       <style>
 #pnlPlay{display:flex;flex-direction:column;gap:14px;text-align:left}
 #pnlPlay .fp-sec{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.10);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
@@ -1083,7 +1128,7 @@ addEventListener('resize',function(){W=0});requestAnimationFrame(frame)})();</sc
 #pnlPlay details.fp-how summary::-webkit-details-marker{display:none}
 #pnlPlay details.fp-how p{margin:8px 0 0}
       </style>
-      <div class="fp-sec">
+      <div class="fp-sec" style="display:none">
         <div class="label">Your profile</div>
         <div class="fp-prof"><canvas id="myTag" width="512" height="128" aria-label="Your gamer tag"></canvas><button class="btn small" id="profBtn" type="button">Change profile</button></div>
       </div>
@@ -1094,7 +1139,7 @@ addEventListener('resize',function(){W=0});requestAnimationFrame(frame)})();</sc
         <div class="join-row"><input type="text" id="codeIn" maxlength="4" placeholder="CODE" autocomplete="off" spellcheck="false" aria-label="Game code"><button class="btn" id="joinBtn" type="button">Join group</button></div>
         <p class="err" id="homeErr" role="alert"></p>
       </div>
-      <div class="fp-sec">
+      <div class="fp-sec" style="display:none">
         <div class="label">Play solo</div>
         <button class="btn fp-wide" id="offBtn" type="button">Play on my own</button>
       </div>
@@ -1144,9 +1189,9 @@ addEventListener('resize',function(){W=0});requestAnimationFrame(frame)})();</sc
       <div class="label">Name</div><input type="text" id="pfName" maxlength="14" placeholder="Your name" style="margin:6px 0 12px">
       <div class="label">Colour</div><div id="pfCols" style="margin:6px 0 12px"></div>
       <div class="label">Profile picture</div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px"><button type="button" class="btn small" id="pfUp" aria-pressed="false">Upload your own</button><button type="button" class="btn small" id="pfNoImg">No picture (use an icon)</button><input type="file" id="pfFile" accept="image/*" hidden></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px"><button type="button" class="btn small" id="pfUp" aria-pressed="false">Upload your own</button><input type="file" id="pfFile" accept="image/*" hidden></div>
       <div class="label">Example pictures</div><div class="exgrid" id="pfEx"></div>
-      <div class="label">Cartoon icon (used when there is no picture)</div><div class="icons" id="pfIcons" style="margin:6px 0 12px"></div>
+      <div class="icons" id="pfIcons" hidden></div>
       <div class="label">Tag plate</div><div class="plates" id="pfPlates" style="margin:6px 0 12px"></div>
       <canvas id="pfPrev" width="512" height="128" style="width:256px;height:64px;max-width:100%;display:block;margin:0 auto 12px"></canvas>
       <div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn" id="pfCancel" type="button">Back</button><button class="btn primary" id="pfSave" type="button">Save profile</button></div>
@@ -1766,11 +1811,10 @@ $('pfFile').onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.valu
   const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const S=160,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d'),sc=Math.max(S/im.naturalWidth,S/im.naturalHeight);
     x.fillStyle='#fff';x.fillRect(0,0,S,S);x.drawImage(im,(S-im.naturalWidth*sc)/2,(S-im.naturalHeight*sc)/2,im.naturalWidth*sc,im.naturalHeight*sc);
     setUp(c.toDataURL('image/jpeg',.85));form.img='up';$('profMsg').textContent='';renderForm()};
-    im.onerror=()=>{$('profMsg').textContent='That file could not be read as a picture.'};im.src=rd.result};rd.readAsDataURL(f)};
-$('pfNoImg').onclick=()=>{form.img=undefined;renderForm()}}
+    im.onerror=()=>{$('profMsg').textContent='That file could not be read as a picture.'};im.src=rd.result};rd.readAsDataURL(f)};}
 
 $('pfName').addEventListener('keydown',e=>{if(e.key==='Enter')$('pfSave').click()});
-$('pfSave').onclick=()=>{const raw=$('pfName').value.trim();if(!raw){$('profMsg').textContent='Type a name first';return}const p={n:safeName(raw),c:form.c,gt:[form.i,form.p],img:form.img};if(p.img==='up'&&window.GTMPAY&&GTMPAY.on&&GTMPAY.saveAvatar)GTMPAY.saveAvatar(AV_UP);
+$('pfSave').onclick=()=>{const raw=$('pfName').value.trim();if(!raw){$('profMsg').textContent='Type a name first';return}const p={n:safeName(raw),c:form.c,gt:[form.i,form.p],img:form.img||'ex:0'};if(p.img==='up'&&window.GTMPAY&&GTMPAY.on&&GTMPAY.saveAvatar)GTMPAY.saveAvatar(AV_UP);
   if(form.edit>=0){PROFILES[form.edit]=p;saveProfiles();useProfile(form.edit)}else{PROFILES.push(p);saveProfiles();useProfile(PROFILES.length-1)}};
 $('pfCancel').onclick=()=>{if(PROFILES.length)openProfiles();else $('profForm').hidden=false};
 $('profBtn').onclick=()=>openProfiles();
@@ -2036,7 +2080,7 @@ const LSCOVER='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400"><de
     addEventListener('keydown',e=>{if(!rd.hidden&&e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}},true);
     addEventListener('message',e=>{if(e.source!==fr.contentWindow)return;const d=e.data,k=d&&d.gtmComic;if(REW[k]){A.award(REW[k]);draw()}});
     try{A.onChange(draw)}catch(e){}draw()}
-$('cfNet').onclick=()=>page('pnlPlay','Online services · friends & profile');
+$('cfNet').onclick=()=>page('pnlPlay','Online services · friends');
   const icons=()=>{const pad=window.GTMIn&&GTMIn.mode()==='pad',N=window.GTMPad?GTMPad.names():['A','B'];$('icSel').textContent=pad?N[0]:'⏎';$('icBack').textContent=pad?N[1]:'Esc'};icons();if(window.GTMIn)GTMIn.onChange(()=>{icons();hero()});
   // settings
   function drawSet(){const box=$('setList');box.textContent='';
@@ -2064,7 +2108,7 @@ $('heroName').textContent=g.name;$('heroDs').textContent=g.ds||g.about;
     const m=$('heroMeta');m.textContent='';for(const [t,c] of (L.length?[['🏆 '+n+' / '+L.length+' rewards','acc'],[gp+' / '+tot+' GP','acc']]:[['No rewards in this game','']]).concat([[g.maps.length+(g.maps.length===1?' map':' maps')]])){const s=document.createElement('span');s.textContent=t;if(c)s.className=c;m.appendChild(s)}
     const r=$('heroRw');if(r){r.textContent='';for(const k of L){const d=A.DEFS[k],row=document.createElement('div');row.className='mini'+(got[k]?'':' lock');const i=document.createElement('i');i.textContent=got[k]?d.i:'🔒';const s=document.createElement('span');s.textContent=d.n;s.title=d.d;const e=document.createElement('em');e.textContent=d.p+' GP';row.append(i,s,e);r.appendChild(row)}}
     $('heroK').textContent='▶ '+tapHint();$('heroK').parentNode.hidden=false;$('heroPlay').textContent='▶ Play '+g.name}
-  $('heroPlay').onclick=()=>{sfx('enter');setTimeout(()=>play(sel),200)};$('heroHost').onclick=()=>{page('pnlPlay','Friends & profile');$('hostBtn').click()};$('heroOff').onclick=()=>$('offBtn').click();
+  $('heroPlay').onclick=()=>{sfx('enter');setTimeout(()=>play(sel),200)};$('heroHost').onclick=()=>{page('pnlPlay','Friends');$('hostBtn').click()};$('heroOff').onclick=()=>$('offBtn').click();$('cfJoin').onclick=()=>{page('pnlPlay','Join a group');setTimeout(()=>{const c=$('codeIn');if(c)c.focus()},200)};
   // gamer points in the corner, and the rewards panel
   let shownGP=-1;
   function points(){const gp=gpOf(),tot=A.total(),got=gotOf(),all=Object.keys(A.DEFS),have=all.filter(k=>got[k]).length;
@@ -2140,7 +2184,7 @@ body.id-in .cb-account{display:inline-flex}body.id-in #cbProf{display:none!impor
 #pfUp[aria-pressed=true]{box-shadow:0 0 0 3px #ffd23f}
 #verTag{position:fixed;left:10px;bottom:8px;z-index:30;font:800 11px system-ui,sans-serif;letter-spacing:.14em;color:rgba(255,255,255,.55);background:rgba(0,0,0,.35);padding:3px 8px;border-radius:6px;pointer-events:none}
 </style>
-<div id="verTag">UPDATE 3 · ACCOUNT</div>
+
 <script id="idJs">
 (()=>{const P=window.GTMPAY;if(!P||!P.on)return;
  const r=document.querySelector('#cbar .cb-r'),prof=document.getElementById('cbProf');if(!r||!prof)return;document.body.classList.add('id-on');
